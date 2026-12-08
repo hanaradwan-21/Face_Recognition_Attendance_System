@@ -221,3 +221,11 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Project runtime data
+.venv/
+data/attendance.csv
+data/students.json
+data/embeddings/face_db.pkl
+data/enrolled/*
+!data/enrolled/.gitkeep
