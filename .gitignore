@@ -229,3 +229,5 @@ data/students.json
 data/embeddings/face_db.pkl
 data/enrolled/*
 !data/enrolled/.gitkeep
+
+.insightface/
