@@ -1,4 +1,5 @@
 import json
+import shutil
 from pathlib import Path
 from typing import Any, Optional
 
@@ -125,3 +126,53 @@ def is_student_ready_for_enrollment(
     if get_student(student_id, students_file=students_file) is None:
         return False
     return len(list_student_images(student_id, enrolled_dir=enrolled_dir)) >= min_images
+
+
+# ---------------------------------------------------------------------------
+# Added: saving images and deleting students
+# ---------------------------------------------------------------------------
+
+def save_student_image(
+    student_id: str,
+    image_bytes: bytes,
+    extension: str = ".jpg",
+    enrolled_dir: Path = ENROLLED_DIR,
+) -> Path:
+    """Save one enrollment image into the student's folder and return its path.
+
+    Files are named img_001.jpg, img_002.jpg, ... without overwriting old ones.
+    """
+    student_dir = get_student_images_dir(student_id, enrolled_dir=enrolled_dir)
+    student_dir.mkdir(parents=True, exist_ok=True)
+
+    ext = extension.lower()
+    if not ext.startswith("."):
+        ext = f".{ext}"
+
+    index = len(list_student_images(student_id, enrolled_dir=enrolled_dir)) + 1
+    path = student_dir / f"img_{index:03d}{ext}"
+    while path.exists():
+        index += 1
+        path = student_dir / f"img_{index:03d}{ext}"
+
+    path.write_bytes(image_bytes)
+    return path
+
+
+def delete_student(
+    student_id: str,
+    students_file: Path = STUDENTS_FILE,
+    enrolled_dir: Path = ENROLLED_DIR,
+) -> bool:
+    """Delete a student record and their image folder. Returns False if unknown."""
+    clean_id = student_id.strip()
+    students = load_students(students_file=students_file)
+    if clean_id not in students:
+        return False
+
+    del students[clean_id]
+    save_students(students, students_file=students_file)
+
+    student_dir = get_student_images_dir(clean_id, enrolled_dir=enrolled_dir)
+    shutil.rmtree(student_dir, ignore_errors=True)
+    return True

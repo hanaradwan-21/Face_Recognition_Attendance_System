@@ -230,4 +230,6 @@ data/embeddings/face_db.pkl
 data/enrolled/*
 !data/enrolled/.gitkeep
 
+.insightfa  ذce/
+data/samples/*
 .insightface/
